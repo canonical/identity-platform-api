@@ -1551,6 +1551,11 @@ components:
             properties:
                 name:
                     type: string
+                skip_membership:
+                    description: |-
+                        If set, the caller does not become a member and admin of the tenant. A
+                        client's token, whose client_id is equal to its sub, makes no member.
+                    type: boolean
             type: object
         tenantCreateTenantResponse:
             properties:
@@ -5350,6 +5355,9 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/typesErrorResponse'
                     description: Internal server error
+            summary: |-
+                CreateTenant creates an enabled tenant. The caller becomes its member and
+                admin, unless the request sets skip_membership or the caller is a client.
             tags:
                 - TenantService
     /api/v0/tenants/{tenant_id}:

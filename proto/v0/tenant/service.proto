@@ -320,6 +320,8 @@ service TenantService {
     };
   }
 
+  // CreateTenant creates an enabled tenant. The caller becomes its member and
+  // admin, unless the request sets skip_membership or the caller is a client.
   rpc CreateTenant(CreateTenantRequest) returns (CreateTenantResponse) {
     option (google.api.http) = {
       post: "/api/v0/tenants"

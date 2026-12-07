@@ -4097,6 +4097,7 @@
         ]
       },
       "post": {
+        "summary": "CreateTenant creates an enabled tenant. The caller becomes its member and\nadmin, unless the request sets skip_membership or the caller is a client.",
         "operationId": "TenantService_CreateTenant",
         "responses": {
           "201": {
@@ -6862,6 +6863,10 @@
       "properties": {
         "name": {
           "type": "string"
+        },
+        "skip_membership": {
+          "type": "boolean",
+          "description": "If set, the caller does not become a member and admin of the tenant. A\nclient's token, whose client_id is equal to its sub, makes no member."
         }
       }
     },
