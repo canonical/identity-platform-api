@@ -85,6 +85,9 @@ message ListUserTenantsResponse {
 
 message CreateTenantRequest {
 	string name = 1 [(buf.validate.field).string.min_len = 1];
+	// If set, the caller does not become a member and admin of the tenant. A
+	// client's token, whose client_id is equal to its sub, makes no member.
+	bool skip_membership = 2;
 }
 
 message CreateTenantResponse {
