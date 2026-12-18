@@ -24,14 +24,14 @@ func (r *roleService) ListRoles(ctx context.Context, empty *emptypb.Empty) (*rol
 	return &roles.ListRolesResp{}, nil
 }
 
-func (r *roleService) GetRole(ctx context.Context, req *roles.GetRoleReq) (*roles.ListRolesResp, error) {
+func (r *roleService) GetRole(ctx context.Context, req *roles.GetRoleReq) (*roles.GetRoleResp, error) {
 	log.Println("GetRole")
-	return &roles.ListRolesResp{}, nil
+	return &roles.GetRoleResp{}, nil
 }
 
-func (r *roleService) CreateRole(ctx context.Context, req *roles.CreateRoleReq) (*roles.ListRolesResp, error) {
+func (r *roleService) CreateRole(ctx context.Context, req *roles.CreateRoleReq) (*roles.CreateRoleResp, error) {
 	log.Println("CreateRole")
-	return &roles.ListRolesResp{}, nil
+	return &roles.CreateRoleResp{}, nil
 }
 
 func (r *roleService) UpdateRole(ctx context.Context, req *roles.UpdateRoleReq) (*roles.UpdateRoleResp, error) {
@@ -49,14 +49,14 @@ func (r *roleService) ListRoleEntitlements(ctx context.Context, req *roles.ListR
 	return &roles.ListRoleEntitlementsResp{}, nil
 }
 
-func (r *roleService) UpdateRoleEntitlements(ctx context.Context, req *roles.UpdateRoleEntitlementsReq) (*emptypb.Empty, error) {
+func (r *roleService) UpdateRoleEntitlements(ctx context.Context, req *roles.UpdateRoleEntitlementsReq) (*roles.UpdateRoleEntitlementsResp, error) {
 	log.Println("UpdateRoleEntitlements")
-	return &emptypb.Empty{}, nil
+	return &roles.UpdateRoleEntitlementsResp{}, nil
 }
 
-func (r *roleService) RemoveRoleEntitlement(ctx context.Context, req *roles.RemoveRoleEntitlementReq) (*emptypb.Empty, error) {
+func (r *roleService) RemoveRoleEntitlement(ctx context.Context, req *roles.RemoveRoleEntitlementReq) (*roles.RemoveRoleEntitlementResp, error) {
 	log.Println("RemoveRoleEntitlement")
-	return &emptypb.Empty{}, nil
+	return &roles.RemoveRoleEntitlementResp{}, nil
 }
 
 func (r *roleService) GetRoleGroups(ctx context.Context, req *roles.GetRoleGroupsReq) (*roles.GetRoleGroupsResp, error) {
