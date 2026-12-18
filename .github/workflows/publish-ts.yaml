@@ -1,0 +1,103 @@
+# Copyright 2026 Canonical Ltd.
+# SPDX-License-Identifier: AGPL-3.0
+
+name: Publish TypeScript packages
+
+on:
+  pull_request:
+    paths:
+      - "proto/**"
+      - "buf.gen.ts.yaml"
+      - "packaging/ts/**"
+      - "scripts/package-ts.sh"
+      - ".github/workflows/publish-ts.yaml"
+  push:
+    tags:
+      - "gen/go/sts/v*"
+      - "gen/go/authz/v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-pack:
+    name: Build TypeScript (${{ matrix.service }})
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [sts, authz]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Install buf
+        uses: bufbuild/buf-action@37ac33d8960807670a6e9719080e885197b09cc6 # v1.7.0
+        with:
+          version: 1.50.0
+          setup_only: true
+          token: ${{ secrets.BUF_TOKEN }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build and pack tarball
+        env:
+          BUF_TOKEN: ${{ secrets.BUF_TOKEN }}
+        run: ./scripts/package-ts.sh "${{ matrix.service }}" 0.0.0
+
+  publish:
+    name: Publish TypeScript package
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Parse tag into service and version
+        id: tag
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          SERVICE="$(echo "$TAG" | sed -E 's|^gen/go/([^/]+)/v.*$|\1|')"
+          VERSION="$(echo "$TAG" | sed -E 's|^gen/go/[^/]+/v(.*)$|\1|')"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "service=$SERVICE" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Install buf
+        uses: bufbuild/buf-action@37ac33d8960807670a6e9719080e885197b09cc6 # v1.7.0
+        with:
+          version: 1.50.0
+          setup_only: true
+          token: ${{ secrets.BUF_TOKEN }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://npm.pkg.github.com"
+          scope: "@canonical"
+
+      - name: Build and pack tarball
+        env:
+          BUF_TOKEN: ${{ secrets.BUF_TOKEN }}
+        run: ./scripts/package-ts.sh "${{ steps.tag.outputs.service }}" "${{ steps.tag.outputs.version }}"
+
+      - name: Upload tarball to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${{ steps.tag.outputs.tag }}" \
+            dist/ts/${{ steps.tag.outputs.service }}/*.tgz \
+            --clobber
+
+      - name: Publish to GitHub Packages
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm publish dist/ts/${{ steps.tag.outputs.service }}/*.tgz --registry=https://npm.pkg.github.com

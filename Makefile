@@ -43,6 +43,25 @@ generate-authz:
 generate-all: generate openapi-v3 generate-sts generate-authz
 .PHONY: generate-all
 
+SVC?=sts
+PKG_VERSION?=0.0.0
+
+generate-python:
+	$(BUF_BIN) generate proto/$(SVC) --template buf.gen.python.yaml -o gen/python/$(SVC) $(if $(filter authz,$(SVC)),--include-imports)
+.PHONY: generate-python
+
+generate-ts:
+	$(BUF_BIN) generate proto/$(SVC) --template buf.gen.ts.yaml -o gen/ts/$(SVC) $(if $(filter authz,$(SVC)),--include-imports)
+.PHONY: generate-ts
+
+package-python:
+	BUF_BIN=$(BUF_BIN) ./scripts/package-python.sh $(SVC) $(PKG_VERSION)
+.PHONY: package-python
+
+package-ts:
+	BUF_BIN=$(BUF_BIN) ./scripts/package-ts.sh $(SVC) $(PKG_VERSION)
+.PHONY: package-ts
+
 
 vendor:
 	cd $(GO_GEN_FOLDER)

@@ -21,3 +21,12 @@ test_source.json
 /Godeps/
 /proto/google/
 /generated-protobufs/
+
+### Generated Python and TypeScript packages (built in CI) ###
+/gen/python/
+/gen/ts/
+dist/
+*.tgz
+node_modules/
+__pycache__/
+*.egg-info/

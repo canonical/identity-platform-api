@@ -1,0 +1,23 @@
+# Copyright 2026 Canonical Ltd.
+# SPDX-License-Identifier: AGPL-3.0
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "canonical-sts-proto"
+version = "0.0.0"
+description = "Generated Python protobuf and gRPC bindings for the Canonical Secure Token Service (STS) API"
+license = "AGPL-3.0-only"
+requires-python = ">=3.10"
+dependencies = [
+    "grpcio>=1.70.0",
+    "protobuf>=5.29.0,<7",
+]
+
+[project.urls]
+Repository = "https://github.com/canonical/identity-platform-api"
+
+[tool.hatch.build.targets.wheel]
+packages = ["sts"]

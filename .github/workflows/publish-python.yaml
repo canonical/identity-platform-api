@@ -1,0 +1,109 @@
+# Copyright 2026 Canonical Ltd.
+# SPDX-License-Identifier: AGPL-3.0
+
+name: Publish Python packages
+
+on:
+  pull_request:
+    paths:
+      - "proto/**"
+      - "buf.gen.python.yaml"
+      - "packaging/python/**"
+      - "scripts/package-python.sh"
+      - ".github/workflows/publish-python.yaml"
+  push:
+    tags:
+      - "gen/go/sts/v*"
+      - "gen/go/authz/v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-smoke-test:
+    name: Build Python (${{ matrix.service }})
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [sts, authz]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Install buf
+        uses: bufbuild/buf-action@37ac33d8960807670a6e9719080e885197b09cc6 # v1.7.0
+        with:
+          version: 1.50.0
+          setup_only: true
+          token: ${{ secrets.BUF_TOKEN }}
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Build wheel and sdist
+        env:
+          BUF_TOKEN: ${{ secrets.BUF_TOKEN }}
+        run: ./scripts/package-python.sh "${{ matrix.service }}" 0.0.0
+
+      - name: Smoke test wheel imports
+        run: |
+          uv venv /tmp/smoke-venv
+          uv pip install --python /tmp/smoke-venv/bin/python dist/python/${{ matrix.service }}/*.whl
+          if [ "${{ matrix.service }}" = "sts" ]; then
+            /tmp/smoke-venv/bin/python -c "import sts.v1.sts_pb2, sts.v1.sts_pb2_grpc, sts.v1.token_pb2"
+          else
+            /tmp/smoke-venv/bin/python -c "import authorization.service.api.v1.api_pb2, authorization.service.api.v1.check_pb2, authorization.service.api.v1.check_pb2_grpc, authorization.service.api.v1.management_pb2, authorization.service.api.v1.management_pb2_grpc, authorization.service.api.v1.messages_pb2, authorization.service.api.v1.rules_pb2, authorization.service.api.v1.rules_pb2_grpc"
+          fi
+
+  publish:
+    name: Publish Python package
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Parse tag into service and version
+        id: tag
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          SERVICE="$(echo "$TAG" | sed -E 's|^gen/go/([^/]+)/v.*$|\1|')"
+          VERSION="$(echo "$TAG" | sed -E 's|^gen/go/[^/]+/v(.*)$|\1|')"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "service=$SERVICE" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Install buf
+        uses: bufbuild/buf-action@37ac33d8960807670a6e9719080e885197b09cc6 # v1.7.0
+        with:
+          version: 1.50.0
+          setup_only: true
+          token: ${{ secrets.BUF_TOKEN }}
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Build wheel and sdist
+        env:
+          BUF_TOKEN: ${{ secrets.BUF_TOKEN }}
+        run: ./scripts/package-python.sh "${{ steps.tag.outputs.service }}" "${{ steps.tag.outputs.version }}"
+
+      - name: Upload artifacts to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${{ steps.tag.outputs.tag }}" \
+            dist/python/${{ steps.tag.outputs.service }}/*.whl \
+            dist/python/${{ steps.tag.outputs.service }}/*.tar.gz \
+            --clobber
+
+      - name: Publish to PyPI (trusted publishing)
+        if: vars.PYPI_PUBLISH == 'true'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/python/${{ steps.tag.outputs.service }}

@@ -1,0 +1,36 @@
+{
+  "name": "@canonical/sts-proto",
+  "version": "0.0.0",
+  "description": "Generated TypeScript protobuf bindings (protoc-gen-es v2) for the Canonical Secure Token Service (STS) API",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/canonical/identity-platform-api.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "exports": {
+    "./v1/*": {
+      "types": "./dist/sts/v1/*.d.ts",
+      "import": "./dist/sts/v1/*.js"
+    },
+    "./sts/v1/*": {
+      "types": "./dist/sts/v1/*.d.ts",
+      "import": "./dist/sts/v1/*.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "^2.2.5"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0"
+  }
+}

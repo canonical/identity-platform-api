@@ -70,6 +70,31 @@ make generate-authz  # buf.gen.authz.yaml -> gen/go/authz/v1, openapi/authz
 make generate-all    # every target above, plus the Admin UI code and specs
 ```
 
+## Consume generated packages
+
+Go-submodule release tags (`gen/go/<service>/vX.Y.Z`) drive releases for every language:
+
+- **Go**:
+  ```shell
+  go get github.com/canonical/identity-platform-api/gen/go/sts@vX.Y.Z
+  go get github.com/canonical/identity-platform-api/gen/go/authz@vX.Y.Z
+  ```
+- **Python**: wheels and sdists (`canonical-sts-proto`, `canonical-authz-proto`) are built in CI
+  and attached to each `gen/go/<service>/vX.Y.Z` GitHub Release (and optionally published to PyPI
+  when `vars.PYPI_PUBLISH == 'true'`). Imports follow the proto packages:
+  `sts.v1.*` and `authorization.service.api.v1.*`.
+- **TypeScript**: `@canonical/sts-proto` and `@canonical/authz-proto` (using `protoc-gen-es` v2)
+  are built in CI, attached as tarballs to each GitHub Release, and published to GitHub Packages
+  (`npm.pkg.github.com`).
+
+Build locally (outputs under `gen/python/`, `gen/ts/`, and `dist/` are git-ignored):
+```shell
+make package-python SVC=sts PKG_VERSION=0.1.0
+make package-python SVC=authz PKG_VERSION=0.1.0
+make package-ts SVC=sts PKG_VERSION=0.1.0
+make package-ts SVC=authz PKG_VERSION=0.1.0
+```
+
 ## Checks
 ```shell
 make lint       # buf lint
