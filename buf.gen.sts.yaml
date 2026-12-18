@@ -1,0 +1,18 @@
+# Copyright 2026 Canonical Ltd.
+# SPDX-License-Identifier: AGPL-3.0
+
+# Generates the Secure Token Service Go module (gen/go/sts).
+# For details on buf.gen.yaml configuration, visit
+# https://buf.build/docs/configuration/v2/buf-gen-yaml/
+version: v2
+inputs:
+  - directory: proto/sts
+plugins:
+  - remote: buf.build/protocolbuffers/go:v1.36.12
+    out: gen/go/sts
+    opt:
+      - module=github.com/canonical/identity-platform-api/gen/go/sts
+  - remote: buf.build/grpc/go:v1.6.2
+    out: gen/go/sts
+    opt:
+      - module=github.com/canonical/identity-platform-api/gen/go/sts

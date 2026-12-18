@@ -50,6 +50,26 @@ To clean up all generated files, run
 make clean
 ```
 
+## Layout
+
+| Path | Content |
+| --- | --- |
+| `proto/v0` | Admin UI protos (buf module `proto`) |
+| `proto/sts/sts/v1` | STS protos, package `sts.v1` (buf module `proto/sts`) |
+| `proto/authz/authorization/service/api/v1` | Authorization Service protos, package `authorization.service.api.v1` (buf module `proto/authz`) |
+| `v0/` | Generated Go code for the Admin UI (root Go module) |
+| `gen/go/sts` | Go module `github.com/canonical/identity-platform-api/gen/go/sts` |
+| `gen/go/authz` | Go module `github.com/canonical/identity-platform-api/gen/go/authz` |
+| `openapi/` | Admin UI OpenAPI v2 and v3 specs |
+| `openapi/authz` | Authorization Service OpenAPI v2 and v3 specs |
+
+## Generate STS and Authorization Service code
+```shell
+make generate-sts    # buf.gen.sts.yaml   -> gen/go/sts/v1
+make generate-authz  # buf.gen.authz.yaml -> gen/go/authz/v1, openapi/authz
+make generate-all    # every target above, plus the Admin UI code and specs
+```
+
 ## Checks
 ```shell
 make lint       # buf lint

@@ -8,6 +8,8 @@ modules:
   - path: proto
     excludes:
       - proto/google
+      - proto/sts
+      - proto/authz
     # The v0 Admin UI protos predate this lint configuration. Changing them
     # to satisfy these rules would break the wire contract of existing
     # consumers, so only these rules are disabled for this module.
@@ -22,6 +24,37 @@ modules:
         - RPC_REQUEST_RESPONSE_UNIQUE
         - RPC_REQUEST_STANDARD_NAME
         - RPC_RESPONSE_STANDARD_NAME
+  # Secure Token Service protos (package sts.v1).
+  # The RPC and import findings below are part of the published wire
+  # contract, so they are ignored instead of fixed.
+  - path: proto/sts
+    lint:
+      use:
+        - STANDARD
+      ignore_only:
+        IMPORT_USED:
+          - proto/sts/sts/v1/sts.proto
+        RPC_REQUEST_RESPONSE_UNIQUE:
+          - proto/sts/sts/v1/sts.proto
+        RPC_REQUEST_STANDARD_NAME:
+          - proto/sts/sts/v1/sts.proto
+        RPC_RESPONSE_STANDARD_NAME:
+          - proto/sts/sts/v1/sts.proto
+  # Authorization Service protos (package authorization.service.api.v1).
+  # The RPC naming findings below are part of the published wire contract,
+  # so they are ignored instead of fixed.
+  - path: proto/authz
+    lint:
+      use:
+        - STANDARD
+      ignore_only:
+        RPC_REQUEST_RESPONSE_UNIQUE:
+          - proto/authz/authorization/service/api/v1/management.proto
+        RPC_REQUEST_STANDARD_NAME:
+          - proto/authz/authorization/service/api/v1/management.proto
+          - proto/authz/authorization/service/api/v1/messages.proto
+        RPC_RESPONSE_STANDARD_NAME:
+          - proto/authz/authorization/service/api/v1/management.proto
 lint:
   use:
     - STANDARD

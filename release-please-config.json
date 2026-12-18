@@ -7,5 +7,14 @@
   "tag-separator": "/",
   "bump-minor-pre-major": true,
   "bump-patch-for-minor-pre-major": false,
-  "packages": {}
+  "packages": {
+    "gen/go/sts": {
+      "component": "gen/go/sts",
+      "package-name": "github.com/canonical/identity-platform-api/gen/go/sts"
+    },
+    "gen/go/authz": {
+      "component": "gen/go/authz",
+      "package-name": "github.com/canonical/identity-platform-api/gen/go/authz"
+    }
+  }
 }
