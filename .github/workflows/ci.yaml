@@ -36,7 +36,7 @@ jobs:
 
       - name: Breaking change detection
         if: github.event_name == 'pull_request'
-        run: buf breaking --against ".git#branch=origin/${{ github.base_ref }}"
+        run: make breaking BREAKING_AGAINST="https://github.com/${{ github.repository }}.git#branch=${{ github.base_ref }}"
 
   go:
     name: Go vet and build
@@ -53,3 +53,34 @@ jobs:
 
       - name: Vet and build every Go module
         run: make verify-go
+
+  generated:
+    name: Generated code is up to date
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Install buf
+        uses: bufbuild/buf-action@37ac33d8960807670a6e9719080e885197b09cc6 # v1.7.0
+        with:
+          version: 1.50.0
+          setup_only: true
+          # Optional. Raises the Buf Schema Registry rate limit for remote plugins.
+          token: ${{ secrets.BUF_TOKEN }}
+
+      - name: Regenerate code
+        env:
+          BUF_TOKEN: ${{ secrets.BUF_TOKEN }}
+        run: make generate-all
+
+      - name: Fail on drift
+        run: |
+          git add --intent-to-add --all
+          git diff --exit-code -- gen/go openapi v0

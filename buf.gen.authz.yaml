@@ -1,0 +1,33 @@
+# Copyright 2026 Canonical Ltd.
+# SPDX-License-Identifier: AGPL-3.0
+
+# Generates the Authorization Service Go module (gen/go/authz) and its
+# OpenAPI v2 spec (openapi/authz).
+# For details on buf.gen.yaml configuration, visit
+# https://buf.build/docs/configuration/v2/buf-gen-yaml/
+version: v2
+inputs:
+  - directory: proto/authz
+plugins:
+  - remote: buf.build/protocolbuffers/go:v1.36.12
+    out: gen/go/authz
+    opt:
+      - module=github.com/canonical/identity-platform-api/gen/go/authz
+  - remote: buf.build/grpc/go:v1.6.2
+    out: gen/go/authz
+    opt:
+      - module=github.com/canonical/identity-platform-api/gen/go/authz
+  - remote: buf.build/grpc-ecosystem/gateway:v2.27.1
+    out: gen/go/authz
+    opt:
+      - module=github.com/canonical/identity-platform-api/gen/go/authz
+      - allow_delete_body=true
+  # For Swagger spec (OpenAPI v2)
+  - remote: buf.build/grpc-ecosystem/openapiv2:v2.27.1
+    out: openapi/authz
+    opt:
+      - allow_merge=true
+      - merge_file_name=api
+      - simple_operation_ids=true
+      - preserve_rpc_order=true
+      - allow_delete_body=true

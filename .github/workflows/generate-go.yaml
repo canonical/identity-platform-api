@@ -29,11 +29,11 @@ jobs:
           chmod +x install-buf.sh
           ./install-buf.sh
 
-      - name: Generate protobuf files
-        run: make generate
-
-      - name: Convert Swagger file to OpenAPI v3
-        run: make openapi-v3
+      - name: Generate protobuf files and OpenAPI specs
+        env:
+          # Optional. Raises the Buf Schema Registry rate limit for remote plugins.
+          BUF_TOKEN: ${{ secrets.BUF_TOKEN }}
+        run: make generate-all
 
       - name: Check for changes
         id: check_changes
