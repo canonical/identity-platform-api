@@ -8,6 +8,7 @@ OPENAPI_GEN_FOLDER=openapi
 GO=go
 GO_BIN=admin-ui-api
 BUF_BIN=buf
+BREAKING_AGAINST?=.git\#branch=main
 
 clean:
 	find $(GO_GEN_FOLDER) -not \
@@ -48,3 +49,15 @@ openapi-v3:
 	cd convert
 	$(GO) run convert.go
 .PHONY: openapi-v3
+
+lint:
+	$(BUF_BIN) lint
+.PHONY: lint
+
+breaking:
+	$(BUF_BIN) breaking --against '$(BREAKING_AGAINST)'
+.PHONY: breaking
+
+verify-go:
+	./scripts/verify-go.sh
+.PHONY: verify-go

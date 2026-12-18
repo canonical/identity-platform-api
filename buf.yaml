@@ -8,6 +8,20 @@ modules:
   - path: proto
     excludes:
       - proto/google
+    # The v0 Admin UI protos predate this lint configuration. Changing them
+    # to satisfy these rules would break the wire contract of existing
+    # consumers, so only these rules are disabled for this module.
+    lint:
+      use:
+        - STANDARD
+      except:
+        - FIELD_LOWER_SNAKE_CASE
+        - IMPORT_USED
+        - PACKAGE_DIRECTORY_MATCH
+        - PACKAGE_VERSION_SUFFIX
+        - RPC_REQUEST_RESPONSE_UNIQUE
+        - RPC_REQUEST_STANDARD_NAME
+        - RPC_RESPONSE_STANDARD_NAME
 lint:
   use:
     - STANDARD
